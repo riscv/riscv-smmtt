@@ -24,9 +24,9 @@ to associate QoS Identifiers with requests made by devices to shared resources.
 
 == Security objective
 
-With supervisor domains, resource-usage information associated with an SD or the RDSM 
-shall not be visible through resource monitoring mechanisms to entities outside that SD's 
-or RDSM's TCB. Similarly, resource allocation policies and limits associated with an SD or 
+With supervisor domains, resource-usage information associated with an SD or the RDSM
+shall not be visible through resource monitoring mechanisms to entities outside that SD's
+or RDSM's TCB. Similarly, resource allocation policies and limits associated with an SD or
 the RDSM shall not be modifiable or influenceable by entities outside the corresponding TCB
 
 To support this security objective, the following capabilities are required:

@@ -175,15 +175,15 @@ To support MPT enforcement, the RDSM programs two classes of configuration into 
 
 
 * Supervisor Domain Classification (SDCL) rules, which classify DMA transactions to a supervisor domain identifier
-(SDID) and, optionally, an IOMMU instance. Classification may use implementation-defined transaction attributes 
-such as a device identifier, requester identifier, PCIe IDE stream identifier, TEE-association information, or 
+(SDID) and, optionally, an IOMMU instance. Classification may use implementation-defined transaction attributes
+such as a device identifier, requester identifier, PCIe IDE stream identifier, TEE-association information, or
 other source-identification metadata carried with the transaction.
 
-* Supervisor-domain configuration entries, which associate each SDID with the MPT configuration used to perform access 
+* Supervisor-domain configuration entries, which associate each SDID with the MPT configuration used to perform access
 checks for transactions originating from that supervisor domain, and with any QoS identifiers that accompany such memory requests.
 
-A transaction is TEE-associated when it originates from a device context that is assigned to a trusted execution 
-environment and carries platform-defined metadata indicating that association. SDCL rules may distinguish between 
+A transaction is TEE-associated when it originates from a device context that is assigned to a trusted execution
+environment and carries platform-defined metadata indicating that association. SDCL rules may distinguish between
 TEE-associated and non-TEE-associated transactions originating from the same device or communication channel.
 
 
@@ -437,24 +437,24 @@ state.
 When the `MODE` is `Bare`, SDCL rules are not consulted for inbound transactions,
 and the following rules apply:
 
-* The I/O MPT Checker shall request the I/O Bridge to allow inbound transactions that are 
+* The I/O MPT Checker shall request the I/O Bridge to allow inbound transactions that are
   not TEE-associated and to abort those that are TEE-associated.
 
-* For allowed transactions, the I/O Bridge shall use the IOMMU instance identified by 
-  `control.BARE_IOMMU_ID` to perform address translation. 
-  
-* If any application processor hart in the system supports the Ssqosid extension, the 
-  `QRID` associated with the transaction shall be the value held in `control.BARE_QRID`. 
-  
-* If the implementation does not include an IOMMU, writing to `BARE_IOMMU_ID` is ignored, and reads 
-  return an `UNSPECIFIED` value.  In this case, the mechanism used to determine `RCID` and `MCID` associated with 
-  transactions processed while `MODE` is `Bare` is implementation defined.  
-  
+* For allowed transactions, the I/O Bridge shall use the IOMMU instance identified by
+  `control.BARE_IOMMU_ID` to perform address translation.
 
-The `BARE_IOMMU_ID` field must contain a value in the range 0 to N–1, where N is the maximum number 
+* If any application processor hart in the system supports the Ssqosid extension, the
+  `QRID` associated with the transaction shall be the value held in `control.BARE_QRID`.
+
+* If the implementation does not include an IOMMU, writing to `BARE_IOMMU_ID` is ignored, and reads
+  return an `UNSPECIFIED` value.  In this case, the mechanism used to determine `RCID` and `MCID` associated with
+  transactions processed while `MODE` is `Bare` is implementation defined.
+
+
+The `BARE_IOMMU_ID` field must contain a value in the range 0 to N–1, where N is the maximum number
 of IOMMU IDs supported by the implementation. Programming a value outside this range is UNSPECIFIED.
 Software must program `BARE_IOMMU_ID` with a valid IOMMU ID when transitioning `MODE` to `Bare`.
-Additionally, if `MODE` resets to `Bare`, `BARE_IOMMU_ID` must reset to a valid IOMMU ID, and if any 
+Additionally, if `MODE` resets to `Bare`, `BARE_IOMMU_ID` must reset to a valid IOMMU ID, and if any
 application processor hart in the system supports the Ssqosid extension the `BARE_QRID` must
 reset to a valid `QRID`.
 
@@ -800,7 +800,7 @@ is `Bare`, the `PPN` field must be set to zero.
 
 The `MBE` field determines the endianness of the access made by I/O MPT
 Checker to MPT configured in this entry. When this field is 0, the accesses are
-performed as little-endian accesses and when 1 as big-endian accesses. MBE can be 
+performed as little-endian accesses and when 1 as big-endian accesses. MBE can be
 hardwired when only one endianness is supported.
 
 The `SRL`, `SML`, `SSRM`, `SSMM`, `S-RCID`, and `S-MCID` fields are used to

@@ -1,9 +1,9 @@
 [[header]]
 :description: RISC-V Supervisor Domains Access Protection
 :company: RISC-V.org
-:revdate: 
-:revnumber: 
-:revremark: 
+:revdate:
+:revnumber:
+:revremark:
 :url-riscv: http://riscv.org
 :doctype: book
 :preface-title: Preamble
