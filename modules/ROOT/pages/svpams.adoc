@@ -134,4 +134,3 @@ in a supervisor domain, If the `hgatp.MODE` is not zero, `G-stage` `PAMS` is
 used to select the metadata and `VS-stage` `PAMS` is ignored (`VS-stage` `PAMS`
 becomes reserved). This model is enforced to enforce the policy per the highest
 privilege supervisor entity in the supervisor domain.
-

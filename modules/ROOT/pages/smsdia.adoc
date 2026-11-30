@@ -28,7 +28,7 @@ external interrupts could be directly assigned to the supervisor domain.
 
 To accommodate such supervisor domains, this specification extends the IMSIC
 and APLIC specified by the RISC-V Advanced Interrupt Architecture (AIA)
-specification cite:[AIA] to support multiple _supervisor interrupt domains_, 
+specification cite:[AIA] to support multiple _supervisor interrupt domains_,
 enabling a supervisor domain to be allocated an individual _supervisor interrupt domain_.
 
 In some systems, a _supervisor interrupt domain_ in both an APLIC and an IMSIC
@@ -44,7 +44,7 @@ number_ is N − 1.
 
 [NOTE]
 
-Not every supervisor domain may require an individual _supervisor interrupt domain_, and the specification supports 
+Not every supervisor domain may require an individual _supervisor interrupt domain_, and the specification supports
 flexible allocation of fewer supervisor interrupt domains among a larger number of supervisor domains.
 
 
@@ -202,7 +202,7 @@ the following rules apply:
   supervisor-level interrupt file.
 * The guest external interrupt pending signals of the _guest interrupt files_
   are indicated in the `hgeip` CSR.
-* The `hstatus.VGEIN` selects a _guest interrupt file_ and `vsiselect` and `vstopei` 
+* The `hstatus.VGEIN` selects a _guest interrupt file_ and `vsiselect` and `vstopei`
   CSRs operate on the registers of the corresponding _guest interrupt file_.
 
 When the harts's interrupt controller is an APLIC, the following rules apply for the supervisor interrupt domain selected by SIDN:
@@ -211,7 +211,7 @@ When the harts's interrupt controller is an APLIC, the following rules apply for
 
 [NOTE]
 ====
-If the number of implemented supervisor interrupt domains is fewer than the number of supervisor domains that need interrupt controllers, 
+If the number of implemented supervisor interrupt domains is fewer than the number of supervisor domains that need interrupt controllers,
 the RDSM may emulate interrupt controllers for the additional supervisor domains.
 An APLIC can be emulated by trapping memory accesses.
 To emulate an IMSIC _supervisor interrupt domain_, the RDSM may use the illegal

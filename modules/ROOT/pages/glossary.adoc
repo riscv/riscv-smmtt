@@ -87,4 +87,3 @@ executes with the virtualization mode set to 1.
 | VMM | Virtual Machine Monitor. Also referred to as hypervisor.
 
 |===
-

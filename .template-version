@@ -1,0 +1,5 @@
+# Records which docs-spec-template release this repository's tooling came from.
+# Nothing reads this file. Updated automatically by template-sync.yml.
+template_ref: template/main
+template_sha: 2df18a133fe4c4dd1f908b097a2d467282d7ecf4
+upgraded_on: 2026-11-30

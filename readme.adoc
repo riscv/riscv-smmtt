@@ -27,7 +27,7 @@ To build the document, you'll need the following tools installed on your system:
 
 = Cloning and Building the Document
 
-This project uses submodules to include the RISC-V documentation toolchain. 
+This project uses submodules to include the RISC-V documentation toolchain.
 
 ```
   git clone --recurse-submodules https://github.com/riscv/riscv-smmtt.git
