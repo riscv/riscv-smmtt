@@ -128,10 +128,11 @@ When the `L` bit is set to 0, the entry is a non-leaf MPTE, else it is a leaf MP
 
 When `MPTE.L`=1 and `MPTE.N`=1, the leaf `MPTE` represents a memory protection
 range that is part of a larger contiguous NAPOT memory protection range comprised
-of `2^(G+1)` MPTEs. All leaf MPTEs at that level of this NAPOT memory protection
-range have the same value for L, N, XWR and V bits. The encodings 0-5 and 7-15
-of `G` are reserved for Smmpt34. The format of a NAPOT leaf MPTE is shown in
-<<rv32-mpte-napot-leaf>>.
+of `2^(G+1)` MPTEs.
+A valid NAPOT leaf MPTE may be used in step 2 of <<MPT_ACC_LKUP>> in place of
+any other MPTE of its NAPOT memory protection range.
+The encodings 0-5 and 7-15 of `G` are reserved for Smmpt34. The format of a
+NAPOT leaf MPTE is shown in <<rv32-mpte-napot-leaf>>.
 
 [NOTE]
 ====
