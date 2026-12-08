@@ -100,7 +100,7 @@ After modifying `mmptindir` or `msdcfg.DEFAULT_SAS` for an SDID, software shall 
 
 [NOTE]
 ====
-`msdcfg.M_SAS` is not derived from an MPT lookup and is not MPT information; writes to it are ordered by the standard CSR access rules and do not require an `MFENCE.PA`. Instruction fetches for instructions following a write to `msdcfg.M_SAS` may be performed with the previous value. Software is expected to program `msdcfg.M_SAS` before executing code that relies on it, typically during initialization.
+`mseccfg.MSAS` is not derived from an MPT lookup and is not MPT information; writes to it are ordered by the standard CSR access rules and do not require an `MFENCE.PA`. Instruction fetches for instructions following a write to `mseccfg.MSAS` may be performed with the previous value. Software is expected to program `mseccfg.MSAS` before executing code that relies on it, typically during initialization.
 ====
 
 
