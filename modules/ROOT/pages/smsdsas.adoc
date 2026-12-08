@@ -88,11 +88,11 @@ For an access whose effective privilege mode is not M, SAS is determined as foll
 
 == Hart synchronization
 
-Writes to `mmptindir` and `msdcfg.BARE_SAS` are ordered with respect to explicit and implicit memory accesses in the same manner as writes to `mmpt`.
+Writes to `mmptindir` and `msdcfg.DEFAULT_SAS` are ordered with respect to explicit and implicit memory accesses in the same manner as writes to `mmpt`.
 
-An implementation may cache information derived from `mmptindir` and `msdcfg.BARE_SAS`. Cached information derived from mmptindir or `msdcfg.BARE_SAS` shall not be used for an SDID other than the SDID for which the information was derived.
+An implementation may cache information derived from `mmptindir` and `msdcfg.DEFAULT_SAS`. Cached information derived from mmptindir or `msdcfg.DEFAULT_SAS` shall not be used for an SDID other than the SDID for which the information was derived.
 
-`MFENCE.PA` orders writes to `mmptindir` and `msdcfg.BARE_SAS` before subsequent implicit reads of that state, in the same manner as it orders stores to MPT entries. The sequence `SFENCE.W.INVAL`, `MINVAL.PA`, `SFENCE.INVAL.IR` has the same effect as the corresponding `MFENCE.PA`.
+`MFENCE.PA` orders writes to `mmptindir` and `msdcfg.DEFAULT_SAS` before subsequent implicit reads of that state, in the same manner as it orders stores to MPT entries. The sequence `SFENCE.W.INVAL`, `MINVAL.PA`, `SFENCE.INVAL.IR` has the same effect as the corresponding `MFENCE.PA`.
 
 Cached information derived from `mmptindir` or `msdcfg.DEFAULT_SAS` shall not be used for an SDID other than the SDID for which the information was derived.
 
