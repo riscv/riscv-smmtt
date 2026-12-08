@@ -105,23 +105,33 @@ Explicit stores by a hart that update the `V` bit of leaf and/or non-leaf MPTEs
 from 0 to 1 and are visible to a hart will eventually become visible within a
 bounded timeframe to subsequent implicit accesses by that hart to such MPTEs.
 
+Explicit stores by a hart that update the `XWR` bits of a page in a valid leaf
+MPTE from 0 to a non-zero value and are visible to a hart will eventually
+become visible within a bounded timeframe to subsequent implicit accesses by
+that hart to such MPTEs when determining the access type permissions of that
+page.
+
 [NOTE]
 ====
 This behavior relieves M-mode software from executing certain memory-management
 instructions, such as `MFENCE.PA` or `MINVAL.PA`, which would normally be used to
-synchronize the hart’s MPT caches when a memory-resident MPTE is changed from
-Invalid to Valid. Synchronizing the hart’s MPT caches with other forms of updates
-to a memory-resident MPTE, including when a MPTE is changed from Valid to Invalid,
-requires the use of suitable memory-management instructions. This behavior
-guarantees that a change to a MPTE from Invalid to Valid is made visible within a
+synchronize the hart’s MPT caches when a page's access permissions are changed
+from inaccessible to accessible by updating the `V` or `XWR` bits of a
+memory-resident MPTE.
+This behavior guarantees that such changes are made visible within a
 bounded time, thereby making the execution of these memory-management
 instructions redundant. The performance benefit of eliding these instructions
 outweighs the cost of an occasional gratuitous access fault that may occur.
 
 Depending on the microarchitecture, some possible ways to facilitate include:
-not storing Invalid PTEs in the MPT page-walk caches, automatically evicting
-Invalid MPTEs using a bounded timer, or making MPT page-walk caches coherent
-with store instructions that modify MPTEs.
+not storing Invalid MPTEs in the MPT page-walk caches, considering a cached
+XWR=0 as a miss, automatically evicting MPTEs that are Invalid or hold XWR=0
+using a bounded timer, or making MPT page-walk caches coherent with store
+instructions that modify MPTEs.
+
+Synchronizing the hart’s MPT caches with other forms of updates to a
+memory-resident MPTE, including when a MPTE is changed from Valid to Invalid,
+requires the use of suitable memory-management instructions.
 ====
 
 When the `L` bit is set to 0, the entry is a non-leaf MPTE, else it is a leaf MPTE.
