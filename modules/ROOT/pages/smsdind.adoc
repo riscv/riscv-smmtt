@@ -29,7 +29,9 @@ When `mmpt.IND=1` and `mmpt.MODE` is not `Bare`, leaf-MPTE access type permissio
 
 When `mmpt.MODE` is `Bare`, `mmpt.IND` has no effect.
 
-After changing `mmpt.IND`, software shall execute an `MFENCE.PA` with `rs1=x0` and an `rs2` value that subsumes the current SDID before relying on the new value.
+After changing the value of `mmpt.IND` used with an SDID, software shall execute an `MFENCE.PA` with `rs1=x0` and an `rs2` value that
+subsumes that SDID before relying on the new value. Restoring the previous value of `mmpt.IND` for an SDID as part of a supervisor
+domain context switch does not require an `MFENCE.PA`.
 
 == MPT access-type permission lookup
 
