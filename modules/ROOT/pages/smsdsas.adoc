@@ -6,7 +6,8 @@ The `Smsdsas` extension specifies MPT attribute entries containing access type p
 
 The interpretation and use of `SAS` outside the MPT check are platform-defined.
 
-Security Attribute Specifier (`SAS`):: A value associated with an access. `SAS` does not affect whether an access is permitted. 
+Security Attribute Specifier (`SAS`):: A value associated with an access. `SAS` does not affect the
+result of the MPT access type permissions check.
 
 The `SAS` field is 5 bits wide. The number of implemented `SAS` bits, termed `SASLEN`, is `UNSPECIFIED` and may be zero.  The least-significant bits of `SAS` are implemented first: if `SASLEN` > 0, `SAS`[`SASLEN`-1:0] is writable, and all other `SAS` bits are read-only zero. `SASLEN` may be determined by writing one to every bit of a `SAS` field and reading back the value.
 
