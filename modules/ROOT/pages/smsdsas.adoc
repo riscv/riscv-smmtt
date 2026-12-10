@@ -15,6 +15,8 @@ All `SAS` fields defined by this extension in a hart have the same `SASLEN`. An 
 
 The scope of a `SAS` value is platform-defined. Unlike SDIDs, `SAS` values are not required to be local to a hart or an I/O MPT Checker. A platform may, for example, assign a `SAS` value the same meaning for all harts and I/O MPT Checkers, or may modify or extend a `SAS` value before it is used outside the MPT check.
 
+Memory accesses to the same physical address with the coherence PMA shall be coherent when they are associated with the same `SAS` value.  When such accesses are associated with different `SAS` values, whether they are coherent is platform-defined.
+
 [[smsdsas-entry-format]]
 == MPT attribute entry format
 
