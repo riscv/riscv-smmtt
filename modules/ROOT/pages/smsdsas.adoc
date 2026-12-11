@@ -1,0 +1,181 @@
+[[Smsdsas]]
+
+= `Smsdsas`: Security Attribute Specifier
+
+The `Smsdsas` extension specifies MPT attribute entries containing access type permissions and a Security Attribute Specifier (SAS), as well as the SAS associated with accesses not resolved through an MPT attribute entry, including accesses whose effective privilege mode is M. `Smsdsas` depends on `Smsdind`.
+
+The interpretation and use of `SAS` outside the MPT check are platform-defined.
+
+Security Attribute Specifier (`SAS`):: A value associated with an access. `SAS` does not affect the
+result of the MPT access type permissions check.
+
+The `SAS` field is 5 bits wide. The number of implemented `SAS` bits, termed `SASLEN`, is `UNSPECIFIED` and may be zero.  The least-significant bits of `SAS` are implemented first: if `SASLEN` > 0, `SAS`[`SASLEN`-1:0] is writable, and all other `SAS` bits are read-only zero. `SASLEN` may be determined by writing one to every bit of a `SAS` field and reading back the value.
+
+All `SAS` fields defined by this extension in a hart have the same `SASLEN`. An I/O MPT Checker implementing `Smsdsas` shall support all `SAS` values supported by any application processor hart in the system; its `SASLEN` may be larger than that of the harts.
+
+The scope of a `SAS` value is platform-defined. Unlike SDIDs, `SAS` values are not required to be local to a hart or an I/O MPT Checker. A platform may, for example, assign a `SAS` value the same meaning for all harts and I/O MPT Checkers, or may modify or extend a `SAS` value before it is used outside the MPT check.
+
+Memory accesses to the same physical address with the coherence PMA shall be coherent when they are associated with the same `SAS` value.  When such accesses are associated with different `SAS` values, whether they are coherent is platform-defined.
+
+[[smsdsas-entry-format]]
+== MPT attribute entry format
+
+An MPT attribute entry is an 8-bit value with the following format:
+
+[cols="1,1,1,5",options="header"]
+|===
+|Bits |Name |Type |Description
+|7:3 |`SAS` |WARL |Security Attribute Specifier.
+|2:0 |`XWR` |WARL |Access type permissions, encoded as specified in <<MPT_ACC_LKUP>>.
+|===
+
+The `XWR` field never holds an encoding reserved for future use. If software writes a reserved `XWR` encoding, the field holds a legal encoding.
+
+When `XWR=000`, the `SAS` field has no effect.
+
+== Hart MPT attribute configuration
+
+The `mmptindir` register is a 64-bit read/write machine-mode CSR that holds MPT attribute entries 0 through 7. It constitutes the MPT attribute configuration of the hart.
+
+.`command` register layout for `mmptindir` register
+[wavedrom, , ]
+....
+{reg: [
+  {bits:  8, name: 'ENTRY0'},
+  {bits:  8, name: 'ENTRY1'},
+  {bits:  8, name: 'ENTRY2'},
+  {bits:  8, name: 'ENTRY3'},
+  {bits:  8, name: 'ENTRY4'},
+  {bits:  8, name: 'ENTRY5'},
+  {bits:  8, name: 'ENTRY6'},
+  {bits:  8, name: 'ENTRY7'},
+], config:{lanes: 2, hspace:1024}}
+....
+
+Each `ENTRYn` field has the format specified in <<smsdsas-entry-format>>. The reset value of `mmptindir` is 0.
+
+=== Hart default SAS
+
+If Smsdsas is implemented, `msdcfg` is extended as follows:
+
+[cols="1,2,1,5",options="header"]
+|===
+|Bits |Name |Type |Description
+|10:6 |`DEFAULT_SAS` |WARL |Specifies the SAS associated with an access whose effective privilege mode is not M and for which `mmpt.MODE` is Bare or `mmpt.IND=0`.
+|===
+
+=== Hart M-mode SAS
+
+If Smsdsas is implemented, `mseccfg` is extended as follows:
+
+[cols="1,1,1,5",options="header"]
+|===
+|Bits |Name |Type |Description
+|n+4:n |`MSAS` |WARL |Specifies the SAS associated with an access whose effective privilege mode is M.
+|===
+
+=== Hart access behavior
+
+For an access whose effective privilege mode is M, SAS is `msdcfg.M_SAS`.
+
+For an access whose effective privilege mode is not M, SAS is determined as follows:
+
+* If `mmpt.MODE` is not Bare and `mmpt.IND=1`, MAS selects an entry in `mmptindir`. The access is checked against the `XWR` field of that entry. If the access is permitted, SAS is the `SAS` field of that entry.
+* Otherwise, SAS is `msdcfg.DEFAULT_SAS`.
+
+[NOTE]
+====
+`mmptindir` and `msdcfg` are part of the supervisor domain context. The RDSM typically saves and restores them together with `mmpt` when switching supervisor domains.
+====
+
+== Hart synchronization
+
+Writes to `mmptindir` and `msdcfg.DEFAULT_SAS` are ordered with respect to explicit and implicit memory accesses in the same manner as writes to `mmpt`.
+
+An implementation may cache information derived from `mmptindir` and `msdcfg.DEFAULT_SAS`. Cached information derived from mmptindir or `msdcfg.DEFAULT_SAS` shall not be used for an SDID other than the SDID for which the information was derived.
+
+`MFENCE.PA` orders writes to `mmptindir` and `msdcfg.DEFAULT_SAS` before subsequent implicit reads of that state, in the same manner as it orders stores to MPT entries. The sequence `SFENCE.W.INVAL`, `MINVAL.PA`, `SFENCE.INVAL.IR` has the same effect as the corresponding `MFENCE.PA`.
+
+Cached information derived from `mmptindir` or `msdcfg.DEFAULT_SAS` shall not be used for an SDID other than the SDID for which the information was derived.
+
+After modifying `mmptindir` or `msdcfg.DEFAULT_SAS` for an SDID, software shall execute an `MFENCE.PA` with `rs1=x0` and an `rs2` value that subsumes that SDID before relying on the modified values. Restoring unchanged values as part of a supervisor domain context switch does not require an `MFENCE.PA`.
+
+[NOTE]
+====
+`mseccfg.MSAS` is not derived from an MPT lookup and is not MPT information; writes to it are ordered by the standard CSR access rules and do not require an `MFENCE.PA`. Instruction fetches for instructions following a write to `mseccfg.MSAS` may be performed with the previous value. Software is expected to program `mseccfg.MSAS` before executing code that relies on it, typically during initialization.
+====
+
+
+== I/O MPT Checker
+
+If `Smsdsas` is implemented by an I/O MPT Checker, bit 9 of `capabilities` is defined as `SAS` and shall be one. Such an I/O MPT Checker shall also implement `Smsdind`.
+
+=== I/O MPT Checker Bare-mode SAS
+
+If Smsdsas is implemented by an I/O MPT Checker, the `control` register is extended as follows:
+
+[cols="1,1,1,5",options="header"]
+|===
+|Bits |Name |Type |Description
+|20:16 |`BARE_SAS` |WARL
+|Specifies the `SAS` associated with a request when `control.MODE` is `Bare`.
+|===
+
+Software shall program `control.BARE_SAS` before setting `control.MODE` to `Bare`. 
+To modify `control.BARE_SAS` while `control.MODE` is Bare, software shall first set `control.MODE` to Off.
+
+=== I/O Supervisor-Domain default SAS
+
+If Smsdsas is implemented by an I/O MPT Checker, the `SET_SDCFG_ENTRY` and `GET_SDCFG_ENTRY` operations are extended as follows:
+
+[cols="1,2,1,5",options="header"]
+|===
+|Bits |Name |Type |Description
+|63:59 |`DEFAULT_SAS` |WARL |Specifies the SAS associated with a request for which `MPT_MODE` is Bare or `IND=0`.
+|===
+
+`DEFAULT_SAS` is reserved when `MXL=1`.
+
+=== I/O MPT attribute entries
+
+Each supervisor domain configuration holds eight MPT attribute entries with the format specified in <<smsdsas-entry-format>>. The following operations are defined:
+
+[cols="1,2,5",options="header"]
+|===
+|Encoding |Operation |Description
+|7 |`SET_SDATTR` |Configure the MPT attribute entries of a supervisor domain.
+|8 |`GET_SDATTR` |Read the MPT attribute entries of a supervisor domain.
+|===
+
+
+==== Set Supervisor Domain Attributes (`SET_SDATTR`)
+
+`SET_SDATTR` configures the MPT attribute entries of the supervisor domain identified by `command.SDID`. The `command` register has the same layout as for `SET_SDCFG_ENTRY`, except that `command.OP=7`. `data1` has the same layout as `mmptindir`. The contents of `data2` are ignored.
+
+If a written `XWR` field holds a reserved encoding, the I/O MPT Checker stores a legal encoding, which is returned by a subsequent `GET_SDATTR`.
+
+==== Get Supervisor Domain Attributes (`GET_SDATTR`)
+
+`GET_SDATTR` reads the MPT attribute entries of the supervisor domain identified by `command.SDID`. The `command` register has the same layout as for `SET_SDATTR`, except that `command.OP=8`. This operation ignores the contents of the `data*` registers.
+Upon successful completion, `data1` contains the MPT attribute entries using the `mmptindir` layout. The contents of `data1` are `UNSPECIFIED` if the operation fails or if it is invoked without a preceding `SET_SDATTR` for the specified SDID.
+
+=== I/O MPT request behavior
+
+For an I/O request, `SAS` is determined as follows:
+
+* If `control.MODE` is `Bare`, `SAS` is `control.BARE_SAS`.
+* Otherwise, if `MPT_MODE` of the selected supervisor domain configuration is not Bare and `IND=1`, MAS selects one of the MPT attribute entries of that configuration. The request is checked against the `XWR` field of that entry. If the request is permitted, SAS is the `SAS` field of that entry.
+* Otherwise, SAS is the `DEFAULT_SAS` field of the selected supervisor domain configuration.
+
+The MPT check completion (MCC) interface provides the `SAS` for a permitted request.
+
+
+=== I/O MPT synchronization
+
+The MPT attribute entries and `DEFAULT_SAS` are part of the supervisor domain configuration. Changes to them are synchronized as specified in <<iompt_iofence>> for a change of the MPT mode, and `MPTINVAL` invalidates information derived from them in the same manner as information cached from the MPT.
+
+[NOTE]
+====
+Requests in progress while a supervisor domain configuration is updated may use the previous or the updated configuration. Software requiring that a combination of supervisor domain configuration, MPT attribute entries, and MPT contents updated by more than one operation takes effect atomically may, for example, program an unused SDID with the new configuration and then update the SDCL rules to reference that SDID.
+====
+

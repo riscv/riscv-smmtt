@@ -1,0 +1,66 @@
+[[Smsdind]]
+
+= `Smsdind`: Supervisor Domains MPT Attribute Indirection
+
+The `Smsdind` extension allows the three-bit access type permission field of a leaf MPTE to be interpreted as an MPT Attribute Selector (`MAS`) instead of as XWR permissions. `MAS` selects one of eight MPT attribute
+entries.
+
+`Smsdind` depends on `Smsd`, is defined for RV64 only, and applies to the `Smmpt43`, `Smmpt52`, and `Smmpt64` MPT modes.  It does not modify the MPTE formats or define additional MPT modes.
+
+The MPT attribute entries and the architectural state holding them are termed the MPT attribute configuration. `Smsdind` does not define the content of MPT attribute configuration. An implementation of `Smsdind` shall also implement an extension that defines the MPT attribute configuration,  such as `Smsdsas`.
+
+== MPT Attribute Selector (`MAS`)
+
+When MPT attribute indirection is enabled, the access type permission field selected by the MPT access type  permissions lookup process (<<MPT_ACC_LKUP>>) is the MPT Attribute Selector (`MAS`). All eight `MAS` encodings are valid. `MAS` value _n_ selects MPT attribute entry _n_.
+
+== Hart MPT indirection control
+
+If `Smsdind` is implemented, bit 59 of `mmpt` is defined as `IND`.
+
+[cols="1,1,1,5",options="header"]
+|===
+|Bit |Name |Type |Description
+|59 |`IND` |WARL |Controls interpretation of leaf-MPTE access-type permission fields.
+|===
+
+When `mmpt.IND=0`, leaf-MPTE access type permission fields are interpreted as XWR permissions.
+
+When `mmpt.IND=1` and `mmpt.MODE` is not `Bare`, leaf-MPTE access type permission fields are interpreted as `MAS`. Checks for reserved XWR encodings do not apply to fields interpreted as `MAS`. All other MPTE validity checks are unchanged. 
+
+When `mmpt.MODE` is `Bare`, `mmpt.IND` has no effect.
+
+After changing the value of `mmpt.IND` used with an SDID, software shall execute an `MFENCE.PA` with `rs1=x0` and an `rs2` value that
+subsumes that SDID before relying on the new value. Restoring the previous value of `mmpt.IND` for an SDID as part of a supervisor
+domain context switch does not require an `MFENCE.PA`.
+
+== MPT access-type permission lookup
+
+When `mmpt.IND=1`, the MPT access type permissions lookup process (<<MPT_ACC_LKUP>>) is modified as follows:
+
+* In step 3, reserved encodings of the access type permission fields are not checked.
+* In steps 5 and 6, the selected access type permission field is `MAS`.
+* In step 7, the access is checked against the access type permissions provided by the MPT attribute entry selected by `MAS`.
+
+When `mmpt.IND=1`, executions of the MPT access type permissions lookup process may only begin using a given value of `mmpt` while `mmpt` is active. A `MAS` obtained by such an execution shall be resolved using an MPT attribute configuration that was in effect while that value of `mmpt` was active.
+
+[NOTE]
+====
+This prevents an MPT lookup from combining MPT state of one supervisor domain context with the MPT attribute configuration of another. An implementation may resolve `MAS` when the MPT is read or when a cached result is used. An implementation need not retain the MPT attribute configuration for outstanding MPT walks; it may instead discard the leaf-level result of a walk, or its `MAS` resolution, if the MPT attribute configuration changes before the result is used. Results of non-leaf MPTE reads are not affected.
+====
+
+== I/O MPT indirection control
+
+If `Smsdind` is implemented by an I/O MPT Checker, bit 8 of `capabilities` is defined as `IND` and shall be one. In addition, bit 6 of `data1` for the `SET_SDCFG_ENTRY` and `GET_SDCFG_ENTRY` operations is defined as `IND`.
+
+[cols="1,1,1,5",options="header"]
+|===
+|Bit |Name |Type |Description
+|6 |`IND` |WARL |Controls the interpretation of leaf-MPTE access type permission fields for the supervisor domain configuration identified by `command.SDID`.
+|===
+
+`IND` has the semantics defined for `mmpt.IND`, using `MPT_MODE` of the supervisor domain configuration in place of `mmpt.MODE`. `IND` is reserved when `MXL=1`.
+
+When `control.MODE` is `Bare`, no supervisor domain configuration is selected and `IND` has no effect.
+
+A change of `IND` is synchronized as specified in <<iompt_iofence>> for a change of the MPT mode.
+

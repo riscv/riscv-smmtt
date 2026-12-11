@@ -77,6 +77,8 @@ include::../modules/ROOT/pages/io-mpt.adoc[leveloffset=+1]
 include::../modules/ROOT/pages/smsdia.adoc[leveloffset=+1]
 //include::../modules/ROOT/pages/smsdedbga-smsdetrca.adoc[leveloffset=+1]
 include::../modules/ROOT/pages/smsdqos.adoc[leveloffset=+1]
+include::../modules/ROOT/pages/smsdind.adoc[leveloffset=+1]
+include::../modules/ROOT/pages/smsdsas.adoc[leveloffset=+1]
 
 // The index must precede the bibliography. The index macro is PDF-only (Antora
 // does not generate a back-of-book index), so it lives next to the assembler and
