@@ -35,7 +35,7 @@ and restore this configuration state across context switches using secure
 memory.
 
 These configurations allow external debug and trace but do not enable them. If
-external debug and/or trace is allowed for a supervisor doamin, an external
+external debug and/or trace is allowed for a supervisor domain, an external
 debugger may enable the external debug and/or trace for that supervisor domain.
 ====
 

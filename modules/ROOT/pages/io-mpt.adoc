@@ -238,7 +238,7 @@ handling of their violations are outside the scope of this specification.
 
 Each I/O MPT Checker register interface is memory-mapped starting at
 an 8-byte aligned physical address and includes the registers used to configure
-the the I/O MPT Checker.
+the I/O MPT Checker.
 
 [NOTE]
 ====
