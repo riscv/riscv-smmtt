@@ -94,7 +94,7 @@ assign resources to other domains.
 * A service-provider domain that has exclusive access to some devices.
 
 In order to avoid re-factoring of deployed software, workloads and
-applications, this extansion adds new hardware primitives required to support flexible isolation
+applications, this extension adds new hardware primitives required to support flexible isolation
 of data in caches and memory. The new primitives are also required to isolate
 resources such as interrupts, IO, QoS mechanisms and debug/trace mechanisms for
 robust isolation of supervisor domains. The hardware primitives must support
