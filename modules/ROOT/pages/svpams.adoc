@@ -122,7 +122,7 @@ a 2-bit PAMS*
 PAMS Types:
 0 - `None` - Metadata is Reserved (must be zero).
 1 - `Encryption context identifier` - Metadata is an encryption context
-identfier (WARL).
+identifier (WARL).
 
 _Other metadata types may be defined in the future._
 _Should the same CSRs be indexable from PMP also?_
