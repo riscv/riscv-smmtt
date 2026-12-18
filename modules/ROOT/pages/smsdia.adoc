@@ -394,7 +394,7 @@ The following rules apply:
 
 * If `hstatus.VGEIN` is not 0 and the bit selected by `VGEIN` in `mgeien` is 1
   then the `vsiselect`, `vsireg`, and `vstopei` CSRs operate on the registers of
-  the _guest interrupt file_ selected by `VGEIN`. If `VGEIN` is 0 or the the bit
+  the _guest interrupt file_ selected by `VGEIN`. If `VGEIN` is 0 or the bit
   selected by `VGEIN` in `mgeien` is 0 then the `vsiselect`, `vsireg`, and
   `vstopei` CSRs operate as-if the `VGEIN` is the number of an unimplemented
   guest external interrupt.

@@ -34,7 +34,7 @@ lifecycle and debug authorization. The RoT provides trusted services to other
 software, for which it is the TCB, such as verified boot, key management,
 security lifecycle management, sealed storage, device management, crypto
 services,attestation etc. The RoT may be an integrated or discrete element, and
-may be used to manage device identies for attestation.
+may be used to manage device identities for attestation.
 
 | Hypervisor | Software running in HS-mode that manages virtual machines (VMs)
 by virtualizing hart, guest physical memory and input/output (IO) resources.
