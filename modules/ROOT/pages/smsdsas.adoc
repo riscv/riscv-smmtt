@@ -76,7 +76,7 @@ If Smsdsas is implemented, `mseccfg` is extended as follows:
 
 === Hart access behavior
 
-For an access whose effective privilege mode is M, SAS is `msdcfg.M_SAS`.
+For an access whose effective privilege mode is M, SAS is `mseccfg.MSAS`.
 
 For an access whose effective privilege mode is not M, SAS is determined as follows:
 
